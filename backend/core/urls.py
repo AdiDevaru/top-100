@@ -6,7 +6,7 @@ from core.views import HealthView, LoginView, RegisterView, UserUpdateView, User
 
 urlpatterns = [
     
-    # HEALTH-CHECK
+    # HEALTH CHECK
     path("health/", HealthView.as_view()),
     
     # USER AUTH
