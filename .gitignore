@@ -5,11 +5,18 @@ __pycache__/
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # Virtual environments
 venv/
 env/
 .venv/
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
 
 # Logs
 *.log
@@ -17,4 +24,4 @@ logs/
 
 # App
 top100 DB creds.txt
-test.py
+db_schema.txt
