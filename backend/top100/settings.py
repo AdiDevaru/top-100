@@ -30,6 +30,7 @@ TRUSTED_PROXY_COUNT = env.int("TRUSTED_PROXY_COUNT", default=0)
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.postgres',
     'rest_framework',
     'corsheaders',
+    'channels',
     'core.apps.CoreConfig',
 ]
 
@@ -70,12 +72,34 @@ TEMPLATES = [
     },
 ]
 
+
+# ASGI and WSGI
+ASGI_APPLICATION = "top100.asgi.application"
 WSGI_APPLICATION = 'top100.wsgi.application'
 
 
 # Database
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["OPTIONS"] = {"sslmode": "require"}
+
+# Redis: database 0 is the cache, database 1 is the channel layer
+REDIS_URL = env("REDIS_URL", default="redis://localhost:6379")
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [{
+                "address": REDIS_URL,
+                "socket_timeout": 30,
+                "socket_connect_timeout": 10,
+                "socket_keepalive": True,
+                "health_check_interval": 30,
+            }],
+            "prefix": "top100_asgi",
+        },
+    }
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators

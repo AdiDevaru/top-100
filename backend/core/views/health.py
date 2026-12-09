@@ -1,9 +1,11 @@
 """Health check API: tells whether the server and the database are up."""
+import redis
+
 from django.db import Error, connection
+from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
 
 class HealthView(APIView):
     """GET /api/health/"""
@@ -21,4 +23,21 @@ class HealthView(APIView):
                 {"status": "error", "database": "down"},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-        return Response({"status": "ok", "database": "up"})
+        
+        try:
+            redis_client = redis.Redis.from_url(settings.REDIS_URL)
+            redis_status = redis_client.ping()
+            
+            if not redis_status:
+                return Response(
+                    {"status": "error", "redis": "down"},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            
+        except Exception:
+            return Response(
+                {"status": "error", "redis": "down"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        return Response({"status": "ok", "database": "up", "redis": "up"}, status=status.HTTP_200_OK)

@@ -2,7 +2,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from core.views import HealthView, LoginView, RegisterView, UserUpdateView, UserView
+from core.views import HealthView, LoginView, RegisterView, UserUpdateView, UserView, StartGameView
 
 urlpatterns = [
     
@@ -18,5 +18,7 @@ urlpatterns = [
     path("user/update/", UserUpdateView.as_view()),
     path("user/profile/", UserView.as_view()),
     
+    # GAME
+    path("game/start/", StartGameView.as_view()),
     
 ]
